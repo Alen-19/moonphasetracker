@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moon Phase Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #fff, #c0c0c0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .today-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .today-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .moon-display {
+            margin: 20px 0;
+        }
+
+        .moon-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            position: relative;
+            background: #333;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .moon-phase {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            background: #f0f0f0;
+        }
+
+        .moon-shadow {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            border-radius: 60px 0 0 60px;
+            background: #333;
+            transform-origin: right center;
+        }
+
+        .phase-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .date-info {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .illumination {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4a5568, #2d3748);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #5a6578, #3d4758);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .forecast-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .forecast-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .forecast-section h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #ffd700;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 20px;
+        }
+
+        .day-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .day-date {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .small-moon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            position: relative;
+            background: #333;
+            overflow: hidden;
+        }
+
+        .small-moon .moon-phase {
+            background: #e0e0e0;
+        }
+
+        .small-moon .moon-shadow {
+            border-radius: 30px 0 0 30px;
+        }
+
+        .small-phase-name {
+            font-size: 0.8rem;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .small-illumination {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 600px) {
+            .forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .moon-icon {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌙 Moon Phase Tracker</h1>
+            <p>Track the lunar cycle and discover tonight's moon phase</p>
+        </div>
+
+        <div class="today-section">
+            <h2>Today's Moon Phase</h2>
+            <div class="moon-display">
+                <div class="moon-icon" id="todayMoon">
+                    <div class="moon-phase">
+                        <div class="moon-shadow" id="todayShadow"></div>
+                    </div>
+                </div>
+                <div class="phase-name" id="todayPhaseName"></div>
+                <div class="date-info" id="todayDate"></div>
+                <div class="illumination" id="todayIllumination"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="forecastBtn" onclick="toggleForecast()">
+                Show Next 7 Days
+            </button>
+        </div>
+
+        <div class="forecast-section" id="forecastSection">
+            <h2>7-Day Moon Phase Forecast</h2>
+            <div class="forecast-grid" id="forecastGrid">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Moon phase calculation functions
+        function getMoonPhase(date) {
+            // Known new moon date: January 29, 2025
+            const knownNewMoon = new Date(2025, 0, 29); // January 29, 2025
+            const lunarCycle = 29.530588853; // Average lunar cycle in days
+            
+            const timeDiff = date.getTime() - knownNewMoon.getTime();
+            const daysDiff = timeDiff / (1000 * 60 * 60 * 24);
+            
+            // Calculate phase (0 = new moon, 0.5 = full moon)
+            let phase = (daysDiff % lunarCycle) / lunarCycle;
+            if (phase < 0) phase += 1;
+            
+            return phase;
+        }
+
+        function getPhaseName(phase) {
+            if (phase < 0.03 || phase > 0.97) return "New Moon";
+            if (phase < 0.22) return "Waxing Crescent";
+            if (phase < 0.28) return "First Quarter";
+            if (phase < 0.47) return "Waxing Gibbous";
+            if (phase < 0.53) return "Full Moon";
+            if (phase < 0.72) return "Waning Gibbous";
+            if (phase < 0.78) return "Last Quarter";
+            return "Waning Crescent";
+        }
+
+        function getIllumination(phase) {
+            let illumination;
+            if (phase <= 0.5) {
+                illumination = phase * 2;
+            } else {
+                illumination = (1 - phase) * 2;
+            }
+            return Math.round(illumination * 100);
+        }
+
+        function setMoonVisual(moonElement, shadowElement, phase) {
+            // Clear any existing styles
+            shadowElement.style.transform = '';
+            shadowElement.style.borderRadius = '';
+            shadowElement.style.left = '';
+            shadowElement.style.right = '';
+            
+            if (phase < 0.03 || phase > 0.97) {
+                // New Moon - completely dark
+                shadowElement.style.width = '100%';
+                shadowElement.style.borderRadius = '50%';
+                shadowElement.style.left = '0';
+            } else if (phase < 0.25) {
+                // Waxing Crescent
+                const coverage = 1 - (phase * 4);
+                shadowElement.style.width = `${coverage * 100}%`;
+                shadowElement.style.right = '0';
+                shadowElement.style.left = 'auto';
+                shadowElement.style.borderRadius = `0 50% 50% 0`;
+            } else if (phase < 0.5) {
+                // First Quarter to Waxing Gibbous
+                const coverage = (0.5 - phase) * 4;
+                shadowElement.style.width = `${coverage * 50}%`;
+                shadowElement.style.right = '0';
+                shadowElement.style.left = 'auto';
+                shadowElement.style.borderRadius = `0 50% 50% 0`;
+            } else if (phase < 0.75) {
+                // Waning Gibbous to Last Quarter
+                const coverage = (phase - 0.5) * 4;
+                shadowElement.style.width = `${coverage * 50}%`;
+                shadowElement.style.left = '0';
+                shadowElement.style.borderRadius = `50% 0 0 50%`;
+            } else {
+                // Waning Crescent
+                const coverage = (phase - 0.75) * 4;
+                shadowElement.style.width = `${coverage * 100}%`;
+                shadowElement.style.left = '0';
+                shadowElement.style.borderRadius = `50% 0 0 50%`;
+            }
+        }
+
+        function updateMoonDisplay(date, moonEl, shadowEl, phaseNameEl, dateEl, illuminationEl) {
+            const phase = getMoonPhase(date);
+            const phaseName = getPhaseName(phase);
+            const illumination = getIllumination(phase);
+            
+            setMoonVisual(moonEl, shadowEl, phase);
+            phaseNameEl.textContent = phaseName;
+            dateEl.textContent = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            illuminationEl.textContent = `${illumination}% Illuminated`;
+        }
+
+        function initializeToday() {
+            const today = new Date();
+            const moonEl = document.getElementById('todayMoon');
+            const shadowEl = document.getElementById('todayShadow');
+            const phaseNameEl = document.getElementById('todayPhaseName');
+            const dateEl = document.getElementById('todayDate');
+            const illuminationEl = document.getElementById('todayIllumination');
+            
+            updateMoonDisplay(today, moonEl, shadowEl, phaseNameEl, dateEl, illuminationEl);
+        }
+
+        function generateForecast() {
+            const forecastGrid = document.getElementById('forecastGrid');
+            forecastGrid.innerHTML = '';
+            
+            for (let i = 1; i <= 7; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() + i);
+                
+                const phase = getMoonPhase(date);
+                const phaseName = getPhaseName(phase);
+                const illumination = getIllumination(phase);
+                
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                
+                dayCard.innerHTML = `
+                    <div class="day-date">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                    <div class="small-moon">
+                        <div class="moon-phase">
+                            <div class="moon-shadow" id="shadow-${i}"></div>
+                        </div>
+                    </div>
+                    <div class="small-phase-name">${phaseName}</div>
+                    <div class="small-illumination">${illumination}%</div>
+                `;
+                
+                forecastGrid.appendChild(dayCard);
+                
+                // Set the moon visual after the element is added to DOM
+                setTimeout(() => {
+                    const shadowEl = document.getElementById(`shadow-${i}`);
+                    setMoonVisual(null, shadowEl, phase);
+                }, 10);
+            }
+        }
+
+        function toggleForecast() {
+            const forecastSection = document.getElementById('forecastSection');
+            const btn = document.getElementById('forecastBtn');
+            
+            if (forecastSection.classList.contains('show')) {
+                forecastSection.classList.remove('show');
+                btn.textContent = 'Show Next 7 Days';
+            } else {
+                generateForecast();
+                forecastSection.classList.add('show');
+                btn.textContent = 'Hide Forecast';
+            }
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeToday();
+        });
+    </script>
+</body>
+</html>
